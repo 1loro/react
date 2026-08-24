@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React — Guía de Estudio Completa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b;
+  --bg-elev:#131316;
+  --bg-elev-2:#191a1e;
+  --border:rgba(255,255,255,0.08);
+  --border-strong:rgba(255,255,255,0.14);
+  --text:#f2f2f0;
+  --text-dim:#9a9aa1;
+  --text-dimmer:#6c6c74;
+  --accent:#E8002D;
+  --accent-dim:rgba(232,0,45,0.14);
+  --accent-glow:rgba(232,0,45,0.35);
+  --green:#3ecf8e;
+  --yellow:#e8b400;
+  --blue:#4d9fff;
+  --mono:'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  --sans:'Inter', system-ui, sans-serif;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--accent);color:#fff;}
+a{color:inherit;text-decoration:none;}
+
+/* progress bar */
+#progress{
+  position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),#ff5470);
+  z-index:1000;width:0%;transition:width .1s linear;
+}
+
+/* layout */
+.shell{display:flex;min-height:100vh;}
+
+/* sidebar */
+.sidebar{
+  width:280px;flex-shrink:0;height:100vh;position:sticky;top:0;
+  border-right:1px solid var(--border);background:var(--bg-elev);
+  display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+.sidebar::-webkit-scrollbar{width:6px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px;}
+.brand{
+  padding:24px 22px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.brand svg{color:var(--accent);flex-shrink:0;}
+.brand-text{display:flex;flex-direction:column;}
+.brand-text strong{font-size:14.5px;font-weight:700;letter-spacing:.2px;}
+.brand-text span{font-size:11.5px;color:var(--text-dimmer);font-family:var(--mono);}
+
+.search-wrap{padding:14px 16px;border-bottom:1px solid var(--border);}
+.search{
+  width:100%;background:var(--bg);border:1px solid var(--border);border-radius:999px;
+  padding:9px 14px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;
+}
+.search:focus{border-color:var(--accent);}
+.search::placeholder{color:var(--text-dimmer);}
+
+.nav{padding:10px 12px 30px;}
+.nav-group{margin-bottom:4px;}
+.nav-group-title{
+  font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dimmer);
+  padding:14px 10px 6px;font-weight:700;
+}
+.nav-link{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;
+  font-size:13.2px;color:var(--text-dim);cursor:pointer;transition:.15s;
+}
+.nav-link:hover{background:var(--bg-elev-2);color:var(--text);}
+.nav-link.active{background:var(--accent-dim);color:#fff;font-weight:600;}
+.nav-link .dot{width:5px;height:5px;border-radius:50%;background:var(--text-dimmer);flex-shrink:0;}
+.nav-link.active .dot{background:var(--accent);box-shadow:0 0 8px var(--accent-glow);}
+.nav-link.hidden{display:none;}
+
+/* main */
+.main{flex:1;min-width:0;}
+.topbar{
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(10,10,11,.75);
+  border-bottom:1px solid var(--border);padding:14px 40px;display:flex;align-items:center;justify-content:space-between;
+}
+.pill-nav{display:flex;gap:6px;background:var(--bg-elev);padding:5px;border-radius:999px;border:1px solid var(--border);}
+.pill{padding:7px 16px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text-dim);cursor:pointer;transition:.15s;white-space:nowrap;}
+.pill:hover{color:var(--text);}
+.pill.active{background:var(--accent);color:#fff;}
+.topbar-meta{font-family:var(--mono);font-size:11.5px;color:var(--text-dimmer);}
+
+.content{max-width:840px;margin:0 auto;padding:60px 40px 160px;}
+
+/* hero */
+.hero{padding:20px 0 56px;border-bottom:1px solid var(--border);margin-bottom:48px;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-family:var(--mono);
+  font-size:12px;letter-spacing:.5px;margin-bottom:18px;
+}
+.hero h1{font-size:44px;font-weight:800;letter-spacing:-1.2px;line-height:1.1;margin-bottom:16px;}
+.hero h1 span{color:var(--accent);}
+.hero p{font-size:16px;color:var(--text-dim);max-width:640px;margin-bottom:26px;}
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap;}
+.hstat{border-left:2px solid var(--accent);padding-left:12px;}
+.hstat b{display:block;font-size:22px;font-weight:800;}
+.hstat span{font-size:11.5px;color:var(--text-dimmer);text-transform:uppercase;letter-spacing:.5px;}
+
+/* sections */
+section.doc{margin-bottom:64px;scroll-margin-top:90px;}
+.sec-num{font-family:var(--mono);color:var(--accent);font-size:13px;font-weight:600;margin-bottom:8px;display:block;}
+h2{font-size:27px;font-weight:800;letter-spacing:-.4px;margin-bottom:14px;}
+h3{font-size:18px;font-weight:700;margin:28px 0 10px;color:#fff;}
+h3 svg{vertical-align:-3px;margin-right:6px;color:var(--accent);}
+p{color:#c9c9cf;font-size:15px;margin-bottom:14px;}
+p code, li code{
+  background:var(--bg-elev-2);border:1px solid var(--border);color:#ffb3c0;
+  padding:2px 6px;border-radius:5px;font-family:var(--mono);font-size:13px;
+}
+ul,ol{margin:0 0 16px 20px;color:#c9c9cf;font-size:15px;}
+li{margin-bottom:6px;}
+strong{color:#fff;font-weight:600;}
+
+.callout{
+  border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--bg-elev);
+  border-radius:10px;padding:14px 18px;margin:18px 0;font-size:14px;color:var(--text-dim);
+  display:flex;gap:10px;
+}
+.callout.tip{border-left-color:var(--green);}
+.callout.warn{border-left-color:var(--yellow);}
+.callout svg{flex-shrink:0;margin-top:2px;}
+.callout.tip svg{color:var(--green);}
+.callout.warn svg{color:var(--yellow);}
+.callout:not(.tip):not(.warn) svg{color:var(--accent);}
+.callout b{color:#fff;}
+
+.code-block{
+  position:relative;background:#0d0d0f;border:1px solid var(--border);border-radius:12px;
+  margin:16px 0;overflow:hidden;
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;padding:9px 14px;
+  border-bottom:1px solid var(--border);background:var(--bg-elev);
+}
+.code-head span{font-family:var(--mono);font-size:11.5px;color:var(--text-dimmer);}
+.copy-btn{
+  display:flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--border);
+  color:var(--text-dim);font-size:11px;padding:4px 9px;border-radius:7px;cursor:pointer;font-family:var(--sans);transition:.15s;
+}
+.copy-btn:hover{border-color:var(--accent);color:#fff;}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;}
+pre::-webkit-scrollbar{height:6px;}
+pre::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px;}
+.tok-kw{color:#ff6b9d;}
+.tok-str{color:#a3e079;}
+.tok-com{color:var(--text-dimmer);font-style:italic;}
+.tok-fn{color:#4d9fff;}
+.tok-tag{color:#e8b400;}
+.tok-attr{color:#3ecf8e;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0;}
+.card{background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+.card h4{font-size:13.5px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:7px;}
+.card h4.good{color:var(--green);}
+.card h4.bad{color:var(--accent);}
+.card ul{margin:0 0 0 16px;font-size:13.5px;}
+.card li{margin-bottom:5px;}
+
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13.5px;}
+th{text-align:left;padding:10px 14px;background:var(--bg-elev);color:var(--text-dimmer);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border-strong);}
+td{padding:11px 14px;border-bottom:1px solid var(--border);color:#c9c9cf;}
+td code{font-size:12.5px;}
+tr:last-child td{border-bottom:none;}
+
+.badge{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:6px;border:1px solid var(--border);color:var(--text-dimmer);margin-left:8px;vertical-align:2px;}
+.badge.hook{border-color:rgba(77,159,255,.4);color:var(--blue);}
+.badge.adv{border-color:rgba(232,0,45,.4);color:var(--accent);}
+
+.accordion{border:1px solid var(--border);border-radius:12px;margin:12px 0;overflow:hidden;background:var(--bg-elev);}
+.acc-head{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;font-size:14px;}
+.acc-head svg{transition:transform .2s;color:var(--text-dimmer);}
+.accordion.open .acc-head svg{transform:rotate(180deg);color:var(--accent);}
+.acc-body{max-height:0;overflow:hidden;transition:max-height .25s ease;padding:0 18px;}
+.accordion.open .acc-body{padding:0 18px 18px;}
+
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0;font-family:var(--mono);font-size:12.5px;}
+.flow .step{background:var(--bg-elev);border:1px solid var(--border);padding:8px 14px;border-radius:9px;color:var(--text-dim);}
+.flow .step.active{border-color:var(--accent);color:#fff;background:var(--accent-dim);}
+.flow .arrow{color:var(--text-dimmer);}
+
+.cheat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;}
+.cheat{background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.cheat code.hd{display:block;color:var(--accent);font-family:var(--mono);font-size:13px;margin-bottom:5px;font-weight:600;}
+.cheat span{font-size:12.5px;color:var(--text-dim);}
+
+footer{border-top:1px solid var(--border);padding:36px 40px;text-align:center;color:var(--text-dimmer);font-size:12.5px;font-family:var(--mono);}
+
+@media (max-width:900px){
+  .sidebar{display:none;}
+  .content{padding:40px 20px 120px;}
+  .topbar{padding:12px 18px;}
+  .hero h1{font-size:32px;}
+  .grid2,.cheat-grid{grid-template-columns:1fr;}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;}}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L2 7 L12 12 L22 7 Z"/><path d="M2 17 L12 22 L22 17"/><path d="M2 12 L12 17 L22 12"/></svg>
+      <div class="brand-text">
+        <strong>React</strong>
+        <span>guía de estudio</span>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input class="search" id="searchInput" placeholder="Buscar tema...">
+    </div>
+    <nav class="nav" id="navList"></nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="pill-nav">
+        <div class="pill active" data-scroll="s0">Inicio</div>
+        <div class="pill" data-scroll="s5">Hooks</div>
+        <div class="pill" data-scroll="s13">Router</div>
+        <div class="pill" data-scroll="s16">Rendimiento</div>
+        <div class="pill" data-scroll="s24">Cheatsheet</div>
+      </div>
+      <div class="topbar-meta">24 secciones · lectura profunda</div>
+    </div>
+
+    <div class="content">
+
+      <!-- HERO -->
+      <div class="hero" id="s0">
+        <div class="hero-eyebrow">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2 L3 14 h7 l-1 8 10-12 h-7 z"/></svg>
+          GUÍA COMPLETA · BÁSICO → AVANZADO
+        </div>
+        <h1>Dominando <span>React</span></h1>
+        <p>Todo lo necesario para trabajar profesionalmente con React: fundamentos, hooks, routing, manejo de estado, rendimiento, TypeScript, testing y despliegue — incluyendo Vite y las demás herramientas para levantar un proyecto. Pensada para estudiar de punta a punta o usar como referencia rápida.</p>
+        <div class="hero-stats">
+          <div class="hstat"><b>24</b><span>Secciones</span></div>
+          <div class="hstat"><b>13+</b><span>Hooks cubiertos</span></div>
+          <div class="hstat"><b>60+</b><span>Snippets de código</span></div>
+        </div>
+      </div>
+
+      <!-- 1 -->
+      <section class="doc" id="s1" data-cat="fundamentos" data-title="¿Qué es React?">
+        <span class="sec-num">01</span>
+        <h2>¿Qué es React?</h2>
+        <p><strong>React</strong> es una librería de JavaScript para construir interfaces de usuario mediante <strong>componentes</strong>: piezas reutilizables de UI que reciben datos (props) y devuelven una descripción de lo que debe verse en pantalla. React usa un <strong>Virtual DOM</strong> para calcular de forma eficiente qué partes del DOM real deben actualizarse, en vez de manipularlo directamente en cada cambio.</p>
+        <p>React en sí mismo <strong>no es un framework completo</strong>: no incluye enrutamiento, ni una forma oficial de hacer fetch de datos, ni un bundler. Esas piezas se eligen aparte, lo que da flexibilidad pero implica tomar decisiones de arquitectura desde el día uno.</p>
+        <ul>
+          <li><strong>Declarativo:</strong> describes cómo se ve la UI para cada estado, no los pasos para mutarla.</li>
+          <li><strong>Basado en componentes:</strong> la UI se divide en piezas aisladas, testeables y reutilizables.</li>
+          <li><strong>Unidireccional:</strong> los datos fluyen de padres a hijos vía props; el estado se eleva cuando varios componentes lo necesitan.</li>
+        </ul>
+        <div class="callout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div>La sección <b>02</b> compara las herramientas para levantar un proyecto React (Vite, Next.js, Remix y otras) — React se estudia igual sin importar cuál elijas, cambia solo el entorno alrededor.</div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="doc" id="s2" data-cat="herramientas" data-title="Herramientas para crear un proyecto">
+        <span class="sec-num">02</span>
+        <h2>Herramientas para crear un proyecto React</h2>
+        <p>React no impone una única forma de arrancar un proyecto. La elección depende de si necesitas SSR, rutas basadas en archivos, o simplemente una SPA rápida de levantar.</p>
+        <table>
+          <tr><th>Herramienta</th><th>Qué es</th><th>Cuándo usarla</th></tr>
+          <tr><td><strong>Vite</strong></td><td>Build tool + dev server, SPA por defecto</td><td>Apps cliente puras, dashboards, proyectos donde tú decides el resto del stack</td></tr>
+          <tr><td><strong>Next.js</strong></td><td>Framework full-stack sobre React (Vercel)</td><td>SSR/SSG, SEO, rutas basadas en archivos, apps con backend integrado</td></tr>
+          <tr><td><strong>Remix</strong></td><td>Framework full-stack orientado a web standards</td><td>Apps con mucha interacción de formularios/datos y carga por ruta</td></tr>
+          <tr><td><strong>Astro</strong></td><td>Framework "content-first", React como isla opcional</td><td>Sitios mayormente estáticos (blogs, marketing) con poca interactividad</td></tr>
+          <tr><td><strong>Create React App</strong></td><td>Boilerplate histórico de Facebook</td><td><strong>Deprecado</strong> oficialmente desde 2025 — no usar en proyectos nuevos</td></tr>
+        </table>
+        <div class="callout tip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          <div>Si no necesitas SSR ni rutas por archivos, <strong>Vite</strong> es hoy la opción por defecto para levantar una SPA React: arranque casi instantáneo, HMR muy rápido y cero configuración inicial.</div>
+        </div>
+
+        <h3>Setup rápido con Vite</h3>
+        <div class="code-block">
+          <div class="code-head"><span>terminal</span><button class="copy-btn" onclick="copyCode(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar</button></div>
+          <pre><span class="tok-com"># crear proyecto</span>
+npm create vite@latest mi-app -- --template react
+
+<span class="tok-com"># o con TypeScript</span>
+npm create vite@latest mi-app -- --template react-ts
+
+<span class="tok-com"># instalar dependencias y correr</span>
+cd mi-app
+npm install
+npm run dev</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>estructura con Vite</span></div>
+          <pre>mi-app/
+├── public/            <span class="tok-com"># assets estáticos, se copian tal cual</span>
+├── src/
+│   ├── assets/         <span class="tok-com"># imágenes, fuentes procesadas por Vite</span>
+│   ├── App.jsx
+│   ├── main.jsx        <span class="tok-com"># punto de entrada, monta React en el DOM</span>
+│   └── index.css
+├── index.html          <span class="tok-com"># Vite lo trata como entrada, no como plantilla estática</span>
+├── vite.config.js
+└── package.json</pre>
+        </div>
+        <p>Punto clave: en Vite, <code>index.html</code> es el <strong>punto de entrada real</strong> del build (no algo servido "detrás" del bundler como en Webpack/CRA). Ahí se referencia <code>main.jsx</code> con <code>&lt;script type="module"&gt;</code>.</p>
+        <div class="code-block">
+          <div class="code-head"><span>src/main.jsx</span></div>
+          <pre><span class="tok-kw">import</span> { StrictMode } <span class="tok-kw">from</span> <span class="tok-str">'react'</span>
+<span class="tok-kw">import</span> { createRoot } <span class="tok-kw">from</span> <span class="tok-str">'react-dom/client'</span>
+<span class="tok-kw">import</span> App <span class="tok-kw">from</span> <span class="tok-str">'./App.jsx'</span>
+
+createRoot(document.getElementById(<span class="tok-str">'root'</span>)).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;,
+)</pre>
+        </div>
+
+        <div class="accordion">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            Next.js — lo esencial
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="acc-body">
+            <p>Rutas basadas en la estructura de carpetas (<code>app/</code>), componentes de servidor por defecto (<strong>Server Components</strong>) y renderizado híbrido (SSR, SSG, ISR). El punto de entrada no es un <code>index.html</code> manual, sino el propio framework.</p>
+            <div class="code-block">
+              <div class="code-head"><span>terminal</span></div>
+              <pre>npx create-next-app@latest mi-app</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            Remix — lo esencial
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="acc-body">
+            <p>Cada ruta puede definir su propio <code>loader</code> (carga de datos en servidor) y <code>action</code> (mutaciones vía formularios), apoyándose en las APIs nativas de la plataforma web en vez de abstracciones propias.</p>
+            <div class="code-block">
+              <div class="code-head"><span>terminal</span></div>
+              <pre>npx create-remix@latest</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="doc" id="s3" data-cat="fundamentos" data-title="JSX">
+        <span class="sec-num">03</span>
+        <h2>JSX: sintaxis y reglas</h2>
+        <p>JSX es una extensión de sintaxis que permite escribir marcado similar a HTML dentro de JavaScript. Se transforma en llamadas a <code>React.createElement()</code>.</p>
+        <div class="code-block">
+          <div class="code-head"><span>JSX básico</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">Saludo</span>() {
+  <span class="tok-kw">const</span> nombre = <span class="tok-str">'Lorenzo'</span>
+  <span class="tok-kw">return</span> (
+    &lt;div className=<span class="tok-str">"card"</span>&gt;
+      &lt;h1&gt;Hola, {nombre}&lt;/h1&gt;
+      {<span class="tok-com">/* expresiones JS entre llaves */</span>}
+      &lt;p&gt;{2 + 2 === 4 ? <span class="tok-str">'correcto'</span> : <span class="tok-str">'error'</span>}&lt;/p&gt;
+    &lt;/div&gt;
+  )
+}</pre>
+        </div>
+        <h3>Reglas clave</h3>
+        <ul>
+          <li>Debe haber <strong>un único elemento raíz</strong> por retorno (o usar Fragments <code>&lt;&gt;...&lt;/&gt;</code>).</li>
+          <li><code>class</code> → <code>className</code>, <code>for</code> → <code>htmlFor</code> (son palabras reservadas en JS).</li>
+          <li>Atributos en <strong>camelCase</strong>: <code>onClick</code>, <code>tabIndex</code>, <code>strokeWidth</code>.</li>
+          <li>Los estilos inline son objetos: <code>style={{ color: 'red' }}</code>.</li>
+          <li>Cualquier expresión JS válida puede ir entre <code>{ }</code>; sentencias (if, for) no — se usan operadores ternarios o funciones auxiliares.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-head"><span>Fragments</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">Lista</span>() {
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;li&gt;Uno&lt;/li&gt;
+      &lt;li&gt;Dos&lt;/li&gt;
+    &lt;/&gt;
+  )
+}</pre>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="doc" id="s4" data-cat="fundamentos" data-title="Componentes y Props">
+        <span class="sec-num">04</span>
+        <h2>Componentes, Props y Composición</h2>
+        <p>Un componente es una función que devuelve JSX. Recibe un único objeto <code>props</code> (de solo lectura, <strong>inmutable</strong> desde dentro del componente).</p>
+        <div class="code-block">
+          <div class="code-head"><span>Props básicas</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">Boton</span>({ texto, onClick, variante = <span class="tok-str">'primario'</span> }) {
+  <span class="tok-kw">return</span> (
+    &lt;button className={<span class="tok-str">`btn ${variante}`</span>} onClick={onClick}&gt;
+      {texto}
+    &lt;/button&gt;
+  )
+}
+
+<span class="tok-com">// uso</span>
+&lt;Boton texto=<span class="tok-str">"Guardar"</span> onClick={() =&gt; guardar()} variante=<span class="tok-str">"secundario"</span> /&gt;</pre>
+        </div>
+        <h3>children</h3>
+        <p>Todo lo que se coloca entre las etiquetas de apertura y cierre de un componente llega como <code>props.children</code>. Es la base de la composición.</p>
+        <div class="code-block">
+          <div class="code-head"><span>Composición con children</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">Tarjeta</span>({ children }) {
+  <span class="tok-kw">return</span> &lt;div className=<span class="tok-str">"card"</span>&gt;{children}&lt;/div&gt;
+}
+
+<span class="tok-com">// uso: Tarjeta no sabe qué hay adentro, solo lo envuelve</span>
+&lt;Tarjeta&gt;
+  &lt;h2&gt;Título&lt;/h2&gt;
+  &lt;p&gt;Contenido&lt;/p&gt;
+&lt;/Tarjeta&gt;</pre>
+        </div>
+        <div class="callout tip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          <div><b>Componentización correcta:</b> un componente debe hacer una sola cosa bien. Si un componente supera ~150-200 líneas o mezcla demasiadas responsabilidades, es señal de dividirlo.</div>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="doc" id="s5" data-cat="hooks" data-title="useState">
+        <span class="sec-num">05</span>
+        <h2>Estado con useState <span class="badge hook">hook</span></h2>
+        <p><code>useState</code> permite que un componente "recuerde" datos entre renders. Cada llamada a la función setter programa un nuevo render con el valor actualizado.</p>
+        <div class="code-block">
+          <div class="code-head"><span>useState</span></div>
+          <pre><span class="tok-kw">import</span> { useState } <span class="tok-kw">from</span> <span class="tok-str">'react'</span>
+
+<span class="tok-kw">function</span> <span class="tok-fn">Contador</span>() {
+  <span class="tok-kw">const</span> [contador, setContador] = useState(<span class="tok-str">0</span>)
+
+  <span class="tok-kw">return</span> (
+    &lt;button onClick={() =&gt; setContador(c =&gt; c + 1)}&gt;
+      Clics: {contador}
+    &lt;/button&gt;
+  )
+}</pre>
+        </div>
+        <div class="callout warn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <div><b>Actualizaciones funcionales:</b> cuando el nuevo estado depende del anterior, usa la forma <code>setX(prev =&gt; ...)</code> en vez de <code>setX(x + 1)</code>. Evita bugs por closures obsoletas (stale state), sobre todo en actualizaciones múltiples o dentro de <code>useEffect</code>.</div>
+        </div>
+        <h3>Estado con objetos y arrays</h3>
+        <p>El estado en React es <strong>inmutable</strong>: nunca se muta directamente, siempre se reemplaza por una copia nueva.</p>
+        <div class="code-block">
+          <div class="code-head"><span>Inmutabilidad</span></div>
+          <pre><span class="tok-kw">const</span> [usuario, setUsuario] = useState({ nombre: <span class="tok-str">'Lorenzo'</span>, edad: 24 })
+
+<span class="tok-com">// ❌ mal: muta el estado directamente</span>
+usuario.edad = 25
+
+<span class="tok-com">// ✅ bien: crea un nuevo objeto</span>
+setUsuario(prev =&gt; ({ ...prev, edad: 25 }))
+
+<span class="tok-kw">const</span> [items, setItems] = useState([])
+
+<span class="tok-com">// ✅ agregar a un array</span>
+setItems(prev =&gt; [...prev, nuevoItem])
+
+<span class="tok-com">// ✅ eliminar por id</span>
+setItems(prev =&gt; prev.filter(i =&gt; i.id !== idAEliminar))</pre>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="doc" id="s6" data-cat="fundamentos" data-title="Eventos">
+        <span class="sec-num">06</span>
+        <h2>Manejo de eventos</h2>
+        <p>React envuelve los eventos nativos del DOM en <strong>SyntheticEvents</strong>, que normalizan el comportamiento entre navegadores.</p>
+        <div class="code-block">
+          <div class="code-head"><span>Eventos</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">Formulario</span>() {
+  <span class="tok-kw">const</span> <span class="tok-fn">manejarEnvio</span> = (e) =&gt; {
+    e.preventDefault() <span class="tok-com">// evita recarga de página</span>
+    <span class="tok-com">// lógica de envío</span>
+  }
+
+  <span class="tok-kw">return</span> (
+    &lt;form onSubmit={manejarEnvio}&gt;
+      &lt;input onChange={(e) =&gt; console.log(e.target.value)} /&gt;
+      &lt;button type=<span class="tok-str">"submit"</span>&gt;Enviar&lt;/button&gt;
+    &lt;/form&gt;
+  )
+}</pre>
+        </div>
+        <p>Eventos comunes: <code>onClick</code>, <code>onChange</code>, <code>onSubmit</code>, <code>onKeyDown</code>, <code>onFocus</code>/<code>onBlur</code>, <code>onMouseEnter</code>/<code>onMouseLeave</code>.</p>
+      </section>
+
+      <!-- 7 -->
+      <section class="doc" id="s7" data-cat="fundamentos" data-title="Renderizado condicional y listas">
+        <span class="sec-num">07</span>
+        <h2>Renderizado condicional y listas</h2>
+        <div class="code-block">
+          <div class="code-head"><span>Condicionales</span></div>
+          <pre><span class="tok-com">// ternario</span>
+{estaLogueado ? &lt;Dashboard /&gt; : &lt;Login /&gt;}
+
+<span class="tok-com">// AND lógico (cuidado con 0, que sí se renderiza)</span>
+{items.length &gt; 0 &amp;&amp; &lt;Lista items={items} /&gt;}
+
+<span class="tok-com">// early return dentro del componente</span>
+<span class="tok-kw">if</span> (cargando) <span class="tok-kw">return</span> &lt;Spinner /&gt;</pre>
+        </div>
+        <h3>Listas y la prop key</h3>
+        <div class="code-block">
+          <div class="code-head"><span>map + key</span></div>
+          <pre>{usuarios.map(usuario =&gt; (
+  &lt;UsuarioCard key={usuario.id} usuario={usuario} /&gt;
+))}</pre>
+        </div>
+        <div class="callout warn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <div><b>Nunca uses el índice del array como key</b> si la lista puede reordenarse, filtrarse o insertarse en el medio — React reutiliza mal los elementos y aparecen bugs de estado "pegado" al componente equivocado. Usa un <code>id</code> estable.</div>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="doc" id="s8" data-cat="fundamentos" data-title="Formularios">
+        <span class="sec-num">08</span>
+        <h2>Formularios: controlados vs no controlados</h2>
+        <p>En un <strong>input controlado</strong>, React es la única fuente de verdad: el valor del input viene del estado y se actualiza vía <code>onChange</code>.</p>
+        <div class="code-block">
+          <div class="code-head"><span>Input controlado</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">FormularioLogin</span>() {
+  <span class="tok-kw">const</span> [email, setEmail] = useState(<span class="tok-str">''</span>)
+
+  <span class="tok-kw">return</span> (
+    &lt;input
+      type=<span class="tok-str">"email"</span>
+      value={email}
+      onChange={(e) =&gt; setEmail(e.target.value)}
+    /&gt;
+  )
+}</pre>
+        </div>
+        <p>Un <strong>input no controlado</strong> deja que el DOM maneje su propio estado; se accede al valor mediante una <code>ref</code> cuando se necesita (por ejemplo, al enviar el formulario).</p>
+        <div class="code-block">
+          <div class="code-head"><span>Input no controlado</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">FormularioSimple</span>() {
+  <span class="tok-kw">const</span> inputRef = useRef(<span class="tok-kw">null</span>)
+
+  <span class="tok-kw">const</span> <span class="tok-fn">enviar</span> = () =&gt; {
+    <span class="tok-fn">console</span>.log(inputRef.current.value)
+  }
+
+  <span class="tok-kw">return</span> &lt;input ref={inputRef} defaultValue=<span class="tok-str">""</span> /&gt;
+}</pre>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <h4 class="good">Usa controlado cuando…</h4>
+            <ul><li>Necesitas validar en tiempo real</li><li>El valor afecta otra parte de la UI</li><li>Formularios complejos multi-paso</li></ul>
+          </div>
+          <div class="card">
+            <h4 class="bad">Usa no controlado cuando…</h4>
+            <ul><li>Formularios simples de un solo envío</li><li>Integras librerías DOM externas</li><li>Quieres minimizar re-renders</li></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="doc" id="s9" data-cat="hooks" data-title="useEffect">
+        <span class="sec-num">09</span>
+        <h2>useEffect: efectos secundarios <span class="badge hook">hook</span></h2>
+        <p><code>useEffect</code> sincroniza un componente con un sistema externo (API, DOM, suscripciones, timers). Se ejecuta <strong>después</strong> de que React actualiza el DOM.</p>
+        <div class="code-block">
+          <div class="code-head"><span>useEffect</span></div>
+          <pre><span class="tok-kw">import</span> { useEffect, useState } <span class="tok-kw">from</span> <span class="tok-str">'react'</span>
+
+<span class="tok-kw">function</span> <span class="tok-fn">Perfil</span>({ userId }) {
+  <span class="tok-kw">const</span> [usuario, setUsuario] = useState(<span class="tok-kw">null</span>)
+
+  useEffect(() =&gt; {
+    <span class="tok-kw">let</span> cancelado = <span class="tok-kw">false</span>
+
+    <span class="tok-fn">fetch</span>(<span class="tok-str">`/api/usuarios/${userId}`</span>)
+      .then(r =&gt; r.json())
+      .then(data =&gt; { <span class="tok-kw">if</span> (!cancelado) setUsuario(data) })
+
+    <span class="tok-com">// función de limpieza</span>
+    <span class="tok-kw">return</span> () =&gt; { cancelado = <span class="tok-kw">true</span> }
+  }, [userId]) <span class="tok-com">// array de dependencias</span>
+
+  <span class="tok-kw">return</span> &lt;div&gt;{usuario?.nombre}&lt;/div&gt;
+}</pre>
+        </div>
+        <h3>El array de dependencias</h3>
+        <table>
+          <tr><th>Array</th><th>Comportamiento</th></tr>
+          <tr><td><code>useEffect(fn)</code></td><td>Corre después de <strong>cada</strong> render</td></tr>
+          <tr><td><code>useEffect(fn, [])</code></td><td>Corre <strong>una sola vez</strong>, al montar</td></tr>
+          <tr><td><code>useEffect(fn, [a, b])</code></td><td>Corre al montar y cuando <code>a</code> o <code>b</code> cambian</td></tr>
+        </table>
+        <div class="callout warn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <div><b>Errores comunes:</b> olvidar la función de limpieza (fugas de memoria, condiciones de carrera en fetch), omitir dependencias reales que usa el efecto (el linter <code>eslint-plugin-react-hooks</code> las detecta), o usar <code>useEffect</code> para calcular datos derivados que podrían resolverse directamente en el render.</div>
+        </div>
+        <h3>useEffect no es "componentDidMount"</h3>
+        <p>En <strong>StrictMode</strong> (desarrollo), React monta, desmonta y vuelve a montar los componentes para exponer efectos mal limpiados. Si tu efecto se "duplica" en desarrollo, es la señal de que falta un cleanup correcto — no un bug de React.</p>
+      </section>
+
+      <!-- 10 -->
+      <section class="doc" id="s10" data-cat="hooks" data-title="useRef y useLayoutEffect">
+        <span class="sec-num">10</span>
+        <h2>useRef y useLayoutEffect <span class="badge hook">hook</span></h2>
+        <p><code>useRef</code> crea un objeto mutable (<code>{ current: valor }</code>) que <strong>persiste entre renders sin causar re-render</strong> al cambiar. Dos usos principales:</p>
+        <div class="code-block">
+          <div class="code-head"><span>useRef</span></div>
+          <pre><span class="tok-com">// 1. referencia a un nodo del DOM</span>
+<span class="tok-kw">function</span> <span class="tok-fn">Buscador</span>() {
+  <span class="tok-kw">const</span> inputRef = useRef(<span class="tok-kw">null</span>)
+  useEffect(() =&gt; { inputRef.current.focus() }, [])
+  <span class="tok-kw">return</span> &lt;input ref={inputRef} /&gt;
+}
+
+<span class="tok-com">// 2. valor mutable que no dispara render (ej: id de un setInterval)</span>
+<span class="tok-kw">function</span> <span class="tok-fn">Temporizador</span>() {
+  <span class="tok-kw">const</span> intervalRef = useRef(<span class="tok-kw">null</span>)
+  <span class="tok-kw">const</span> <span class="tok-fn">iniciar</span> = () =&gt; {
+    intervalRef.current = setInterval(() =&gt; console.log(<span class="tok-str">'tick'</span>), 1000)
+  }
+  <span class="tok-kw">const</span> <span class="tok-fn">detener</span> = () =&gt; clearInterval(intervalRef.current)
+  <span class="tok-kw">return</span> &lt;&gt;&lt;button onClick={iniciar}&gt;Iniciar&lt;/button&gt;&lt;button onClick={detener}&gt;Detener&lt;/button&gt;&lt;/&gt;
+}</pre>
+        </div>
+        <p><code>useLayoutEffect</code> tiene la misma firma que <code>useEffect</code> pero se ejecuta <strong>de forma síncrona antes de pintar en pantalla</strong>. Úsalo solo cuando necesitas medir el DOM (dimensiones, scroll) y ajustar algo antes de que el usuario vea un parpadeo visual.</p>
+      </section>
+
+      <!-- 11 -->
+      <section class="doc" id="s11" data-cat="hooks" data-title="useMemo y useCallback">
+        <span class="sec-num">11</span>
+        <h2>useMemo y useCallback <span class="badge hook">hook</span></h2>
+        <p>Ambos son hooks de <strong>memoización</strong>: evitan recalcular o recrear algo en cada render, siempre que las dependencias no cambien.</p>
+        <div class="code-block">
+          <div class="code-head"><span>useMemo — memoiza un valor</span></div>
+          <pre><span class="tok-kw">const</span> totalCarrito = useMemo(() =&gt; {
+  <span class="tok-kw">return</span> items.reduce((acc, i) =&gt; acc + i.precio * i.cantidad, <span class="tok-str">0</span>)
+}, [items]) <span class="tok-com">// solo recalcula si `items` cambia</span></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>useCallback — memoiza una función</span></div>
+          <pre><span class="tok-kw">const</span> <span class="tok-fn">manejarClick</span> = useCallback(() =&gt; {
+  onSeleccionar(item.id)
+}, [item.id, onSeleccionar])
+
+<span class="tok-com">// útil al pasar callbacks a componentes envueltos en React.memo,</span>
+<span class="tok-com">// para que no se re-rendericen por recibir una función "nueva" cada vez</span></pre>
+        </div>
+        <div class="callout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div><b>No memoices todo por defecto.</b> Memoizar tiene su propio costo (comparar dependencias, mantener memoria). Úsalo cuando: el cálculo es costoso, o cuando pasas props a un componente memoizado con <code>React.memo</code> y quieres evitar renders en cascada.</div>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="doc" id="s12" data-cat="hooks" data-title="useContext, useReducer y otros">
+        <span class="sec-num">12</span>
+        <h2>useContext, useReducer y hooks modernos</h2>
+        <h3>useReducer</h3>
+        <p>Alternativa a <code>useState</code> para estados complejos con múltiples sub-valores o transiciones predecibles (patrón similar a Redux).</p>
+        <div class="code-block">
+          <div class="code-head"><span>useReducer</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">reducer</span>(estado, accion) {
+  <span class="tok-kw">switch</span> (accion.type) {
+    <span class="tok-kw">case</span> <span class="tok-str">'incrementar'</span>: <span class="tok-kw">return</span> { ...estado, contador: estado.contador + <span class="tok-str">1</span> }
+    <span class="tok-kw">case</span> <span class="tok-str">'reset'</span>: <span class="tok-kw">return</span> { contador: <span class="tok-str">0</span> }
+    <span class="tok-kw">default</span>: <span class="tok-kw">throw</span> <span class="tok-kw">new</span> Error(<span class="tok-str">'acción desconocida'</span>)
+  }
+}
+
+<span class="tok-kw">function</span> <span class="tok-fn">Contador</span>() {
+  <span class="tok-kw">const</span> [estado, dispatch] = useReducer(reducer, { contador: <span class="tok-str">0</span> })
+  <span class="tok-kw">return</span> &lt;button onClick={() =&gt; dispatch({ type: <span class="tok-str">'incrementar'</span> })}&gt;{estado.contador}&lt;/button&gt;
+}</pre>
+        </div>
+        <h3>useContext</h3>
+        <p>Evita el "prop drilling" (pasar props por muchos niveles intermedios que no las usan). Se explora en profundidad en la sección 15.</p>
+        <h3>Otros hooks (React 18/19)</h3>
+        <div class="cheat-grid">
+          <div class="cheat"><code class="hd">useId()</code><span>Genera IDs únicos estables, útil para accesibilidad (label/input) en SSR.</span></div>
+          <div class="cheat"><code class="hd">useTransition()</code><span>Marca actualizaciones de estado como "no urgentes" para no bloquear la UI.</span></div>
+          <div class="cheat"><code class="hd">useDeferredValue()</code><span>Retrasa el uso de un valor que cambia rápido (ej: input de búsqueda) para no re-renderizar listas pesadas en cada tecla.</span></div>
+          <div class="cheat"><code class="hd">useSyncExternalStore()</code><span>Suscribe un componente a una store externa (usado internamente por Redux/Zustand).</span></div>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="doc" id="s13" data-cat="hooks" data-title="Custom Hooks">
+        <span class="sec-num">13</span>
+        <h2>Custom Hooks</h2>
+        <p>Un custom hook es simplemente una función que empieza con <code>use</code> y puede llamar a otros hooks. Permite extraer y reutilizar lógica con estado entre componentes.</p>
+        <div class="code-block">
+          <div class="code-head"><span>useLocalStorage.js</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">useLocalStorage</span>(clave, valorInicial) {
+  <span class="tok-kw">const</span> [valor, setValor] = useState(() =&gt; {
+    <span class="tok-kw">const</span> guardado = localStorage.getItem(clave)
+    <span class="tok-kw">return</span> guardado ? JSON.parse(guardado) : valorInicial
+  })
+
+  useEffect(() =&gt; {
+    localStorage.setItem(clave, JSON.stringify(valor))
+  }, [clave, valor])
+
+  <span class="tok-kw">return</span> [valor, setValor]
+}
+
+<span class="tok-com">// uso, idéntico a useState</span>
+<span class="tok-kw">const</span> [tema, setTema] = useLocalStorage(<span class="tok-str">'tema'</span>, <span class="tok-str">'oscuro'</span>)</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>useFetch.js</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">useFetch</span>(url) {
+  <span class="tok-kw">const</span> [datos, setDatos] = useState(<span class="tok-kw">null</span>)
+  <span class="tok-kw">const</span> [cargando, setCargando] = useState(<span class="tok-kw">true</span>)
+  <span class="tok-kw">const</span> [error, setError] = useState(<span class="tok-kw">null</span>)
+
+  useEffect(() =&gt; {
+    <span class="tok-kw">const</span> controller = <span class="tok-kw">new</span> AbortController()
+    setCargando(<span class="tok-kw">true</span>)
+
+    <span class="tok-fn">fetch</span>(url, { signal: controller.signal })
+      .then(r =&gt; r.json())
+      .then(setDatos)
+      .catch(e =&gt; { <span class="tok-kw">if</span> (e.name !== <span class="tok-str">'AbortError'</span>) setError(e) })
+      .finally(() =&gt; setCargando(<span class="tok-kw">false</span>))
+
+    <span class="tok-kw">return</span> () =&gt; controller.abort()
+  }, [url])
+
+  <span class="tok-kw">return</span> { datos, cargando, error }
+}</pre>
+        </div>
+        <div class="callout tip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          <div>Regla práctica: si copias la misma combinación de <code>useState</code> + <code>useEffect</code> en dos o más componentes, es momento de extraerla a un custom hook.</div>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="doc" id="s14" data-cat="arquitectura" data-title="Context API">
+        <span class="sec-num">14</span>
+        <h2>Context API</h2>
+        <p>Context permite compartir datos (tema, usuario autenticado, idioma) a través del árbol de componentes sin pasar props manualmente en cada nivel.</p>
+        <div class="code-block">
+          <div class="code-head"><span>ThemeContext.jsx</span></div>
+          <pre><span class="tok-kw">import</span> { createContext, useContext, useState } <span class="tok-kw">from</span> <span class="tok-str">'react'</span>
+
+<span class="tok-kw">const</span> ThemeContext = createContext(<span class="tok-kw">null</span>)
+
+<span class="tok-kw">export</span> <span class="tok-kw">function</span> <span class="tok-fn">ThemeProvider</span>({ children }) {
+  <span class="tok-kw">const</span> [tema, setTema] = useState(<span class="tok-str">'oscuro'</span>)
+  <span class="tok-kw">const</span> <span class="tok-fn">alternar</span> = () =&gt; setTema(t =&gt; t === <span class="tok-str">'oscuro'</span> ? <span class="tok-str">'claro'</span> : <span class="tok-str">'oscuro'</span>)
+
+  <span class="tok-kw">return</span> (
+    &lt;ThemeContext.Provider value={{ tema, alternar }}&gt;
+      {children}
+    &lt;/ThemeContext.Provider&gt;
+  )
+}
+
+<span class="tok-com">// hook de conveniencia</span>
+<span class="tok-kw">export</span> <span class="tok-kw">function</span> <span class="tok-fn">useTheme</span>() {
+  <span class="tok-kw">const</span> ctx = useContext(ThemeContext)
+  <span class="tok-kw">if</span> (!ctx) <span class="tok-kw">throw</span> <span class="tok-kw">new</span> Error(<span class="tok-str">'useTheme debe usarse dentro de ThemeProvider'</span>)
+  <span class="tok-kw">return</span> ctx
+}</pre>
+        </div>
+        <div class="callout warn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <div><b>Cuidado con el rendimiento:</b> cuando el valor del Provider cambia, <strong>todos</strong> los consumidores se re-renderizan, sin importar qué parte del valor usen. Para contextos que cambian seguido, separa el valor en varios contexts más pequeños o combínalo con <code>useMemo</code> en el value del Provider.</div>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="doc" id="s15" data-cat="arquitectura" data-title="Gestión de estado global">
+        <span class="sec-num">15</span>
+        <h2>Gestión de estado global: cuándo usar qué</h2>
+        <table>
+          <tr><th>Herramienta</th><th>Cuándo usarla</th></tr>
+          <tr><td><strong>useState / useReducer</strong></td><td>Estado local de un componente o compartido con hijos directos</td></tr>
+          <tr><td><strong>Context API</strong></td><td>Datos que cambian poco (tema, sesión, idioma) y evitar prop drilling</td></tr>
+          <tr><td><strong>Zustand</strong></td><td>Estado global simple, API mínima, sin boilerplate, buen rendimiento por defecto</td></tr>
+          <tr><td><strong>Redux Toolkit</strong></td><td>Apps grandes, lógica de estado compleja, necesidad de devtools/time-travel y convenciones estrictas de equipo</td></tr>
+          <tr><td><strong>TanStack Query</strong></td><td>Estado de <em>servidor</em> (datos remotos): cache, revalidación, reintentos — no reemplaza el estado de UI</td></tr>
+        </table>
+        <div class="code-block">
+          <div class="code-head"><span>Zustand — ejemplo mínimo</span></div>
+          <pre><span class="tok-kw">import</span> { create } <span class="tok-kw">from</span> <span class="tok-str">'zustand'</span>
+
+<span class="tok-kw">const</span> useCarritoStore = create((set) =&gt; ({
+  items: [],
+  <span class="tok-fn">agregar</span>: (item) =&gt; set((estado) =&gt; ({ items: [...estado.items, item] })),
+  <span class="tok-fn">vaciar</span>: () =&gt; set({ items: [] }),
+}))
+
+<span class="tok-com">// en cualquier componente, sin Provider:</span>
+<span class="tok-kw">const</span> items = useCarritoStore((estado) =&gt; estado.items)</pre>
+        </div>
+        <div class="callout tip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          <div>Principio general: <strong>eleva el estado solo hasta donde sea necesario</strong> (lifting state up). No todo necesita ser global — el estado global mal usado genera acoplamiento y renders innecesarios.</div>
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="doc" id="s16" data-cat="router" data-title="React Router — fundamentos">
+        <span class="sec-num">16</span>
+        <h2>React Router: enrutamiento del lado del cliente</h2>
+        <div class="code-block">
+          <div class="code-head"><span>terminal</span></div>
+          <pre>npm install react-router-dom</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>main.jsx</span></div>
+          <pre><span class="tok-kw">import</span> { createBrowserRouter, RouterProvider } <span class="tok-kw">from</span> <span class="tok-str">'react-router-dom'</span>
+<span class="tok-kw">import</span> Layout <span class="tok-kw">from</span> <span class="tok-str">'./Layout'</span>
+<span class="tok-kw">import</span> Inicio <span class="tok-kw">from</span> <span class="tok-str">'./paginas/Inicio'</span>
+<span class="tok-kw">import</span> Perfil <span class="tok-kw">from</span> <span class="tok-str">'./paginas/Perfil'</span>
+
+<span class="tok-kw">const</span> router = createBrowserRouter([
+  {
+    path: <span class="tok-str">'/'</span>,
+    element: &lt;Layout /&gt;,
+    children: [
+      { index: <span class="tok-kw">true</span>, element: &lt;Inicio /&gt; },
+      { path: <span class="tok-str">'perfil/:id'</span>, element: &lt;Perfil /&gt; },
+    ],
+  },
+])
+
+createRoot(document.getElementById(<span class="tok-str">'root'</span>)).render(
+  &lt;RouterProvider router={router} /&gt;
+)</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>Layout.jsx — Outlet y Link</span></div>
+          <pre><span class="tok-kw">import</span> { Outlet, Link, NavLink } <span class="tok-kw">from</span> <span class="tok-str">'react-router-dom'</span>
+
+<span class="tok-kw">function</span> <span class="tok-fn">Layout</span>() {
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;nav&gt;
+        &lt;Link to=<span class="tok-str">"/"</span>&gt;Inicio&lt;/Link&gt;
+        &lt;NavLink to=<span class="tok-str">"/perfil/1"</span> className={({ isActive }) =&gt; isActive ? <span class="tok-str">'activo'</span> : <span class="tok-str">''</span>}&gt;
+          Perfil
+        &lt;/NavLink&gt;
+      &lt;/nav&gt;
+      &lt;Outlet /&gt; <span class="tok-com">{/* aquí se renderiza la ruta hija */}</span>
+    &lt;/&gt;
+  )
+}</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>Perfil.jsx — params y navegación programática</span></div>
+          <pre><span class="tok-kw">import</span> { useParams, useNavigate, useSearchParams } <span class="tok-kw">from</span> <span class="tok-str">'react-router-dom'</span>
+
+<span class="tok-kw">function</span> <span class="tok-fn">Perfil</span>() {
+  <span class="tok-kw">const</span> { id } = useParams()
+  <span class="tok-kw">const</span> navigate = useNavigate()
+  <span class="tok-kw">const</span> [searchParams] = useSearchParams() <span class="tok-com">// ?tab=info</span>
+
+  <span class="tok-kw">return</span> (
+    &lt;button onClick={() =&gt; navigate(<span class="tok-str">-1</span>)}&gt;Volver&lt;/button&gt;
+  )
+}</pre>
+        </div>
+        <h3>Lazy loading de rutas</h3>
+        <div class="code-block">
+          <div class="code-head"><span>Code splitting por ruta</span></div>
+          <pre><span class="tok-kw">import</span> { lazy, Suspense } <span class="tok-kw">from</span> <span class="tok-str">'react'</span>
+
+<span class="tok-kw">const</span> Perfil = lazy(() =&gt; <span class="tok-kw">import</span>(<span class="tok-str">'./paginas/Perfil'</span>))
+
+{
+  path: <span class="tok-str">'perfil/:id'</span>,
+  element: (
+    &lt;Suspense fallback={&lt;Spinner /&gt;}&gt;
+      &lt;Perfil /&gt;
+    &lt;/Suspense&gt;
+  ),
+}</pre>
+        </div>
+      </section>
+
+      <!-- 17 -->
+      <section class="doc" id="s17" data-cat="arquitectura" data-title="Consumo de APIs">
+        <span class="sec-num">17</span>
+        <h2>Consumo de APIs y datos asíncronos</h2>
+        <div class="code-block">
+          <div class="code-head"><span>Fetch básico con manejo de errores</span></div>
+          <pre><span class="tok-kw">function</span> <span class="tok-fn">ListaProductos</span>() {
+  <span class="tok-kw">const</span> [productos, setProductos] = useState([])
+  <span class="tok-kw">const</span> [estado, setEstado] = useState(<span class="tok-str">'cargando'</span>) <span class="tok-com">// cargando | listo | error</span>
+
+  useEffect(() =&gt; {
+    <span class="tok-kw">async</span> <span class="tok-kw">function</span> <span class="tok-fn">cargar</span>() {
+      <span class="tok-kw">try</span> {
+        <span class="tok-kw">const</span> res = <span class="tok-kw">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">'/api/productos'</span>)
+        <span class="tok-kw">if</span> (!res.ok) <span class="tok-kw">throw</span> <span class="tok-kw">new</span> Error(<span class="tok-str">'Error al cargar'</span>)
+        <span class="tok-kw">const</span> data = <span class="tok-kw">await</span> res.json()
+        setProductos(data)
+        setEstado(<span class="tok-str">'listo'</span>)
+      } <span class="tok-kw">catch</span> {
+        setEstado(<span class="tok-str">'error'</span>)
+      }
+    }
+    cargar()
+  }, [])
+
+  <span class="tok-kw">if</span> (estado === <span class="tok-str">'cargando'</span>) <span class="tok-kw">return</span> &lt;Spinner /&gt;
+  <span class="tok-kw">if</span> (estado === <span class="tok-str">'error'</span>) <span class="tok-kw">return</span> &lt;p&gt;Ocurrió un error&lt;/p&gt;
+  <span class="tok-kw">return</span> &lt;ul&gt;{productos.map(p =&gt; &lt;li key={p.id}&gt;{p.nombre}&lt;/li&gt;)}&lt;/ul&gt;
+}</pre>
+        </div>
+        <div class="callout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div>En producción, esta lógica manual (loading/error/cache/reintentos) se reemplaza casi siempre por <strong>TanStack Query</strong> o <strong>SWR</strong>, que la resuelven de forma robusta con muy poco código:</div>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>TanStack Query</span></div>
+          <pre><span class="tok-kw">import</span> { useQuery } <span class="tok-kw">from</span> <span class="tok-str">'@tanstack/react-query'</span>
+
+<span class="tok-kw">function</span> <span class="tok-fn">ListaProductos</span>() {
+  <span class="tok-kw">const</span> { data, isLoading, error } = useQuery({
+    queryKey: [<span class="tok-str">'productos'</span>],
+    queryFn: () =&gt; fetch(<span class="tok-str">'/api/productos'</span>).then(r =&gt; r.json()),
+  })
+
+  <span class="tok-kw">if</span> (isLoading) <span class="tok-kw">return</span> &lt;Spinner /&gt;
+  <span class="tok-kw">if</span> (error) <span class="tok-kw">return</span> &lt;p&gt;Error&lt;/p&gt;
+  <span class="tok-kw">return</span> &lt;ul&gt;{data.map(p =&gt; &lt;li key={p.id}&gt;{p.nombre}&lt;/li&gt;)}&lt;/ul&gt;
+}</pre>
+        </div>
+      </section>
+
+      <!-- 18 -->
+      <section class="doc" id="s18" data-cat="rendimiento" data-title="React.memo y renders">
+        <span class="sec-num">18</span>
+        <h2>Cómo renderiza React (y cómo evitar renders de más)</h2>
+        <p>Un componente se re-renderiza cuando: cambia su estado, cambian sus props, o se re-renderiza su padre (por defecto, <strong>todos los hijos se re-renderizan cuando el padre lo hace</strong>, tengan o no props nuevas).</p>
+        <div class="flow">
+          <div class="step active">Trigger (state/props)</div><span class="arrow">→</span>
+          <div class="step active">Render (calcula JSX)</div><span class="arrow">→</span>
+          <div class="step">Reconciliación (diff)</div><span class="arrow">→</span>
+          <div class="step">Commit (actualiza DOM)</div>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>React.memo</span></div>
+          <pre><span class="tok-kw">const</span> FilaProducto = React.memo(<span class="tok-kw">function</span> <span class="tok-fn">FilaProducto</span>({ producto }) {
+  <span class="tok-kw">return</span> &lt;li&gt;{producto.nombre}&lt;/li&gt;
+})
+<span class="tok-com">// Solo se re-renderiza si `producto` cambia (comparación superficial)</span></pre>
+        </div>
+        <div class="callout warn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <div><code>React.memo</code> compara props con <code>Object.is</code> (comparación superficial). Si pasas un objeto, array o función <strong>creado nuevo en cada render</strong> del padre, el memo no sirve de nada — por eso se combina con <code>useMemo</code>/<code>useCallback</code> en el padre.</div>
+        </div>
+      </section>
+
+      <!-- 19 -->
+      <section class="doc" id="s19" data-cat="rendimiento" data-title="Code splitting y lazy loading">
+        <span class="sec-num">19</span>
+        <h2>Code splitting, lazy loading y Suspense</h2>
+        <p>Dividir el bundle en partes que se cargan bajo demanda reduce el tiempo de carga inicial. Vite hace esto automáticamente con <code>import()</code> dinámico.</p>
+        <div class="code-block">
+          <div class="code-head"><span>Lazy loading de componentes</span></div>
+          <pre><span class="tok-kw">import</span> { lazy, Suspense } <span class="tok-kw">from</span> <span class="tok-str">'react'</span>
+
+<span class="tok-kw">const</span> GraficoPesado = lazy(() =&gt; <span class="tok-kw">import</span>(<span class="tok-str">'./GraficoPesado'</span>))
+
+<span class="tok-kw">function</span> <span class="tok-fn">Dashboard</span>() {
+  <span class="tok-kw">return</span> (
+    &lt;Suspense fallback={&lt;p&gt;Cargando gráfico...&lt;/p&gt;}&gt;
+      &lt;GraficoPesado /&gt;
+    &lt;/Suspense&gt;
+  )
+}</pre>
+        </div>
+        <h3>Virtualización de listas largas</h3>
+        <p>Para listas de cientos/miles de elementos, renderizar solo lo visible en pantalla (con <code>react-window</code> o <code>@tanstack/react-virtual</code>) evita crear miles de nodos DOM innecesarios.</p>
+      </section>
+
+      <!-- 20 -->
+      <section class="doc" id="s20" data-cat="avanzado" data-title="Patrones avanzados">
+        <span class="sec-num">20</span>
+        <h2>Patrones de diseño avanzados <span class="badge adv">avanzado</span></h2>
+
+        <div class="accordion">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            Compound Components
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="acc-body">
+            <p>Varios componentes que comparten estado implícito vía Context, exponiendo una API declarativa (como <code>&lt;select&gt;</code>/<code>&lt;option&gt;</code> en HTML).</p>
+            <div class="code-block">
+              <div class="code-head"><span>Compound Components</span></div>
+              <pre><span class="tok-kw">const</span> TabsContext = createContext()
+
+<span class="tok-kw">function</span> <span class="tok-fn">Tabs</span>({ children, valorInicial }) {
+  <span class="tok-kw">const</span> [activo, setActivo] = useState(valorInicial)
+  <span class="tok-kw">return</span> &lt;TabsContext.Provider value={{ activo, setActivo }}&gt;{children}&lt;/TabsContext.Provider&gt;
+}
+Tabs.Tab = <span class="tok-kw">function</span>({ valor, children }) {
+  <span class="tok-kw">const</span> { activo, setActivo } = useContext(TabsContext)
+  <span class="tok-kw">return</span> &lt;button onClick={() =&gt; setActivo(valor)} data-activo={activo === valor}&gt;{children}&lt;/button&gt;
+}
+
+<span class="tok-com">// uso</span>
+&lt;Tabs valorInicial=<span class="tok-str">"perfil"</span>&gt;
+  &lt;Tabs.Tab valor=<span class="tok-str">"perfil"</span>&gt;Perfil&lt;/Tabs.Tab&gt;
+  &lt;Tabs.Tab valor=<span class="tok-str">"ajustes"</span>&gt;Ajustes&lt;/Tabs.Tab&gt;
+&lt;/Tabs&gt;</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            Render Props
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="acc-body">
+            <p>Un componente recibe una función como prop (o children) y la invoca pasándole datos, delegando el renderizado al consumidor.</p>
+            <div class="code-block">
+              <div class="code-head"><span>Render props</span></div>
+              <pre><span class="tok-kw">function</span> <span class="tok-fn">MousePosition</span>({ children }) {
+  <span class="tok-kw">const</span> [pos, setPos] = useState({ x: <span class="tok-str">0</span>, y: <span class="tok-str">0</span> })
+  useEffect(() =&gt; {
+    <span class="tok-kw">const</span> <span class="tok-fn">handler</span> = (e) =&gt; setPos({ x: e.clientX, y: e.clientY })
+    window.addEventListener(<span class="tok-str">'mousemove'</span>, handler)
+    <span class="tok-kw">return</span> () =&gt; window.removeEventListener(<span class="tok-str">'mousemove'</span>, handler)
+  }, [])
+  <span class="tok-kw">return</span> children(pos)
+}
+
+<span class="tok-com">// uso</span>
+&lt;MousePosition&gt;{(pos) =&gt; &lt;p&gt;{pos.x}, {pos.y}&lt;/p&gt;}&lt;/MousePosition&gt;</pre>
+            </div>
+            <p>En React moderno, la mayoría de estos casos se resuelven mejor con <strong>custom hooks</strong> (ej: <code>useMousePosition()</code>), que son más simples de componer y leer.</p>
+          </div>
+        </div>
+
+        <div class="accordion">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            Higher-Order Components (HOC)
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="acc-body">
+            <p>Una función que recibe un componente y devuelve otro componente con funcionalidad añadida.</p>
+            <div class="code-block">
+              <div class="code-head"><span>HOC</span></div>
+              <pre><span class="tok-kw">function</span> <span class="tok-fn">conAutenticacion</span>(Componente) {
+  <span class="tok-kw">return</span> <span class="tok-kw">function</span> ComponenteProtegido(props) {
+    <span class="tok-kw">const</span> { usuario } = useAuth()
+    <span class="tok-kw">if</span> (!usuario) <span class="tok-kw">return</span> &lt;Navigate to=<span class="tok-str">"/login"</span> /&gt;
+    <span class="tok-kw">return</span> &lt;Componente {...props} /&gt;
+  }
+}
+
+<span class="tok-kw">const</span> DashboardProtegido = conAutenticacion(Dashboard)</pre>
+            </div>
+            <p>Menos común hoy en día — custom hooks suelen cubrir el mismo caso con menos "envoltura" (wrapper hell), pero sigue apareciendo en librerías de terceros.</p>
+          </div>
+        </div>
+
+        <div class="accordion">
+          <div class="acc-head" onclick="toggleAcc(this)">
+            Error Boundaries
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <div class="acc-body">
+            <p>Componentes de clase (aún no existe equivalente en hooks) que capturan errores de JS en sus componentes hijos y muestran una UI de respaldo en vez de romper toda la app.</p>
+            <div class="code-block">
+              <div class="code-head"><span>ErrorBoundary</span></div>
+              <pre><span class="tok-kw">class</span> ErrorBoundary <span class="tok-kw">extends</span> React.Component {
+  state = { conError: <span class="tok-kw">false</span> }
+  <span class="tok-kw">static</span> <span class="tok-fn">getDerivedStateFromError</span>() { <span class="tok-kw">return</span> { conError: <span class="tok-kw">true</span> } }
+  <span class="tok-fn">componentDidCatch</span>(error, info) { <span class="tok-fn">console</span>.error(error, info) }
+  <span class="tok-fn">render</span>() {
+    <span class="tok-kw">if</span> (this.state.conError) <span class="tok-kw">return</span> &lt;p&gt;Algo salió mal.&lt;/p&gt;
+    <span class="tok-kw">return</span> this.props.children
+  }
+}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 21 -->
+      <section class="doc" id="s21" data-cat="typescript" data-title="TypeScript con React">
+        <span class="sec-num">21</span>
+        <h2>TypeScript + React + Vite</h2>
+        <div class="code-block">
+          <div class="code-head"><span>Props tipadas</span></div>
+          <pre><span class="tok-kw">type</span> BotonProps = {
+  texto: <span class="tok-fn">string</span>
+  onClick: () =&gt; <span class="tok-fn">void</span>
+  variante?: <span class="tok-str">'primario'</span> | <span class="tok-str">'secundario'</span>
+  children?: React.ReactNode
+}
+
+<span class="tok-kw">function</span> <span class="tok-fn">Boton</span>({ texto, onClick, variante = <span class="tok-str">'primario'</span> }: BotonProps) {
+  <span class="tok-kw">return</span> &lt;button className={variante} onClick={onClick}&gt;{texto}&lt;/button&gt;
+}</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>Hooks tipados</span></div>
+          <pre><span class="tok-kw">const</span> [contador, setContador] = useState&lt;<span class="tok-fn">number</span>&gt;(<span class="tok-str">0</span>)
+<span class="tok-kw">const</span> [usuario, setUsuario] = useState&lt;Usuario | <span class="tok-fn">null</span>&gt;(<span class="tok-kw">null</span>)
+
+<span class="tok-kw">const</span> inputRef = useRef&lt;HTMLInputElement&gt;(<span class="tok-kw">null</span>)
+
+<span class="tok-kw">function</span> <span class="tok-fn">manejarCambio</span>(e: React.ChangeEvent&lt;HTMLInputElement&gt;) {
+  <span class="tok-fn">console</span>.log(e.target.value)
+}</pre>
+        </div>
+        <div class="callout tip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          <div>Con el template <code>react-ts</code> de Vite, esto viene configurado de fábrica: <code>tsconfig.json</code> + <code>vite-plugin-checker</code> opcional para ver errores de tipos en el navegador durante el desarrollo.</div>
+        </div>
+      </section>
+
+      <!-- 22 -->
+      <section class="doc" id="s22" data-cat="herramientas" data-title="Vite en profundidad">
+        <span class="sec-num">22</span>
+        <h2>Vite en profundidad</h2>
+        <p>Esta sección es específica de Vite — si tu proyecto usa Next.js o Remix, la configuración equivalente vive en su propio archivo de config, pero los conceptos (env vars, alias, proxy) son los mismos.</p>
+        <h3>Variables de entorno</h3>
+        <div class="code-block">
+          <div class="code-head"><span>.env / .env.production</span></div>
+          <pre><span class="tok-com"># deben empezar con VITE_ para exponerse al cliente</span>
+VITE_API_URL=https://api.ejemplo.com
+
+<span class="tok-com"># uso en el código</span>
+<span class="tok-fn">console</span>.log(import.meta.env.VITE_API_URL)
+<span class="tok-fn">console</span>.log(import.meta.env.MODE) <span class="tok-com">// 'development' | 'production'</span></pre>
+        </div>
+        <h3>vite.config.js</h3>
+        <div class="code-block">
+          <div class="code-head"><span>vite.config.js</span></div>
+          <pre><span class="tok-kw">import</span> { defineConfig } <span class="tok-kw">from</span> <span class="tok-str">'vite'</span>
+<span class="tok-kw">import</span> react <span class="tok-kw">from</span> <span class="tok-str">'@vitejs/plugin-react'</span>
+<span class="tok-kw">import</span> path <span class="tok-kw">from</span> <span class="tok-str">'path'</span>
+
+<span class="tok-kw">export</span> <span class="tok-kw">default</span> defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: { <span class="tok-str">'@'</span>: path.resolve(__dirname, <span class="tok-str">'./src'</span>) },
+  },
+  server: {
+    port: <span class="tok-str">3000</span>,
+    proxy: {
+      <span class="tok-str">'/api'</span>: { target: <span class="tok-str">'http://localhost:8080'</span>, changeOrigin: <span class="tok-kw">true</span> },
+    },
+  },
+  build: {
+    outDir: <span class="tok-str">'dist'</span>,
+    sourcemap: <span class="tok-kw">true</span>,
+  },
+})</pre>
+        </div>
+        <p>Con el alias configurado: <code>import Boton from '@/components/Boton'</code> en vez de rutas relativas largas (<code>../../../components/Boton</code>).</p>
+        <h3>Proxy de desarrollo</h3>
+        <p>El bloque <code>server.proxy</code> evita problemas de CORS en desarrollo: las peticiones a <code>/api/*</code> se redirigen al backend real desde el propio servidor de Vite.</p>
+      </section>
+
+      <!-- 23 -->
+      <section class="doc" id="s23" data-cat="calidad" data-title="Estilos, testing y despliegue">
+        <span class="sec-num">23</span>
+        <h2>Estilos, testing y despliegue</h2>
+        <h3>Opciones de estilos</h3>
+        <table>
+          <tr><th>Enfoque</th><th>Cuándo</th></tr>
+          <tr><td><strong>CSS Modules</strong> (<code>Boton.module.css</code>)</td><td>Scoping automático, sin dependencias extra, encaja directo con Vite</td></tr>
+          <tr><td><strong>Tailwind CSS</strong></td><td>Velocidad de iteración, sistema de diseño consistente vía utilidades</td></tr>
+          <tr><td><strong>CSS-in-JS</strong> (styled-components, emotion)</td><td>Estilos dinámicos basados en props, tematización en runtime</td></tr>
+        </table>
+        <h3>Testing con Vitest</h3>
+        <div class="code-block">
+          <div class="code-head"><span>Boton.test.jsx</span></div>
+          <pre><span class="tok-kw">import</span> { render, screen, fireEvent } <span class="tok-kw">from</span> <span class="tok-str">'@testing-library/react'</span>
+<span class="tok-kw">import</span> { describe, it, expect, vi } <span class="tok-kw">from</span> <span class="tok-str">'vitest'</span>
+<span class="tok-kw">import</span> Boton <span class="tok-kw">from</span> <span class="tok-str">'./Boton'</span>
+
+describe(<span class="tok-str">'Boton'</span>, () =&gt; {
+  it(<span class="tok-str">'llama a onClick al hacer clic'</span>, () =&gt; {
+    <span class="tok-kw">const</span> onClick = vi.fn()
+    render(&lt;Boton texto=<span class="tok-str">"Guardar"</span> onClick={onClick} /&gt;)
+    fireEvent.click(screen.getByText(<span class="tok-str">'Guardar'</span>))
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+})</pre>
+        </div>
+        <p>Vitest reutiliza la config de Vite (mismo transformador, mismos alias), por lo que es la elección natural en vez de Jest para proyectos Vite.</p>
+        <h3>Build y despliegue</h3>
+        <div class="code-block">
+          <div class="code-head"><span>terminal</span></div>
+          <pre>npm run build      <span class="tok-com"># genera /dist optimizado (minificado, tree-shaken)</span>
+npm run preview    <span class="tok-com"># sirve /dist localmente para verificar el build</span></pre>
+        </div>
+        <p>El contenido de <code>dist/</code> es estático: se despliega directo en <strong>Vercel</strong>, <strong>Netlify</strong>, <strong>GitHub Pages</strong> o cualquier hosting estático. Para rutas con React Router en modo <code>BrowserRouter</code>, hay que configurar un fallback a <code>index.html</code> (rewrite rule) para que rutas como <code>/perfil/1</code> no den 404 al refrescar.</p>
+      </section>
+
+      <!-- 24 CHEATSHEET -->
+      <section class="doc" id="s24" data-cat="referencia" data-title="Cheatsheet rápido">
+        <span class="sec-num">24</span>
+        <h2>Cheatsheet rápido</h2>
+        <div class="cheat-grid">
+          <div class="cheat"><code class="hd">useState</code><span>Estado local, dispara re-render al cambiar</span></div>
+          <div class="cheat"><code class="hd">useEffect</code><span>Sincroniza con sistemas externos, corre después del render</span></div>
+          <div class="cheat"><code class="hd">useRef</code><span>Valor mutable persistente, no dispara render</span></div>
+          <div class="cheat"><code class="hd">useMemo</code><span>Memoiza un valor calculado</span></div>
+          <div class="cheat"><code class="hd">useCallback</code><span>Memoiza una función</span></div>
+          <div class="cheat"><code class="hd">useContext</code><span>Lee un valor de Context sin prop drilling</span></div>
+          <div class="cheat"><code class="hd">useReducer</code><span>Estado complejo con transiciones tipo Redux</span></div>
+          <div class="cheat"><code class="hd">React.memo</code><span>Evita re-render si las props no cambiaron</span></div>
+          <div class="cheat"><code class="hd">lazy + Suspense</code><span>Code splitting a nivel de componente/ruta</span></div>
+          <div class="cheat"><code class="hd">key</code><span>Identidad estable para elementos de una lista</span></div>
+          <div class="cheat"><code class="hd">import.meta.env</code><span>Acceso a variables de entorno en Vite</span></div>
+          <div class="cheat"><code class="hd">npm run build</code><span>Genera el bundle de producción con Rollup</span></div>
+        </div>
+        <div class="callout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div><b>Antes de una entrevista técnica:</b> repasa por qué existen las keys, la diferencia entre useEffect y useLayoutEffect, cómo funciona la inmutabilidad del estado, y cuándo NO memoizar. Son las preguntas que más se repiten.</div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer>
+      React — Guía de estudio · construida para estudio profundo, no memorización superficial
+    </footer>
+  </main>
+</div>
+
+<script>
+// ---- build nav from sections ----
+const sections = Array.from(document.querySelectorAll('section.doc'));
+const navList = document.getElementById('navList');
+const catNames = {
+  fundamentos: 'Fundamentos',
+  herramientas: 'Herramientas del ecosistema',
+  hooks: 'Hooks',
+  arquitectura: 'Arquitectura y estado',
+  router: 'Routing',
+  rendimiento: 'Rendimiento',
+  avanzado: 'Patrones avanzados',
+  typescript: 'TypeScript',
+  calidad: 'Estilos, tests y deploy',
+  referencia: 'Referencia'
+};
+const grouped = {};
+sections.forEach(s => {
+  const cat = s.dataset.cat;
+  (grouped[cat] = grouped[cat] || []).push(s);
+});
+Object.keys(catNames).forEach(cat => {
+  if (!grouped[cat]) return;
+  const groupEl = document.createElement('div');
+  groupEl.className = 'nav-group';
+  const title = document.createElement('div');
+  title.className = 'nav-group-title';
+  title.textContent = catNames[cat];
+  groupEl.appendChild(title);
+  grouped[cat].forEach(s => {
+    const link = document.createElement('div');
+    link.className = 'nav-link';
+    link.dataset.target = s.id;
+    link.dataset.search = s.dataset.title.toLowerCase();
+    link.innerHTML = '<span class="dot"></span><span>' + s.dataset.title + '</span>';
+    link.onclick = () => document.getElementById(s.id).scrollIntoView({behavior:'smooth', block:'start'});
+    groupEl.appendChild(link);
+  });
+  navList.appendChild(groupEl);
+});
+
+const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+
+// ---- scroll spy ----
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(l => l.classList.toggle('active', l.dataset.target === entry.target.id));
+    }
+  });
+}, { rootMargin: '-15% 0px -70% 0px' });
+sections.forEach(s => io.observe(s));
+
+// ---- progress bar ----
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  document.getElementById('progress').style.width = scrolled + '%';
+});
+
+// ---- search filter ----
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase();
+  navLinks.forEach(l => {
+    l.classList.toggle('hidden', q.length > 0 && !l.dataset.search.includes(q));
+  });
+  document.querySelectorAll('.nav-group').forEach(g => {
+    const visible = Array.from(g.querySelectorAll('.nav-link')).some(l => !l.classList.contains('hidden'));
+    g.style.display = visible ? '' : 'none';
+  });
+});
+
+// ---- top pill nav ----
+document.querySelectorAll('.pill').forEach(p => {
+  p.onclick = () => {
+    document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+    p.classList.add('active');
+    document.getElementById(p.dataset.scroll).scrollIntoView({behavior:'smooth', block:'start'});
+  };
+});
+
+// ---- accordions ----
+function toggleAcc(head) {
+  const acc = head.parentElement;
+  const body = acc.querySelector('.acc-body');
+  const isOpen = acc.classList.contains('open');
+  if (isOpen) {
+    body.style.maxHeight = null;
+    acc.classList.remove('open');
+  } else {
+    acc.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+// ---- copy code ----
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    const original = btn.innerHTML;
+    btn.innerHTML = 'Copiado';
+    setTimeout(() => btn.innerHTML = original, 1400);
+  });
+}
+</script>
+</body>
+</html>
